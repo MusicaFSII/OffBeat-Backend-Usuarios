@@ -17,4 +17,10 @@ public class GoogleTokenInfoDTO {
 
     @JsonProperty("email_verified")
     private String emailVerified;
+
+    @JsonProperty("given_name")
+    private String nombre;
+
+    @JsonProperty("family_name")
+    private String apellido;
 }

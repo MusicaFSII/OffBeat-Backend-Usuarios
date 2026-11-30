@@ -39,16 +39,16 @@ public class Usuario{
     @Column(name="contrasena", nullable = false)
     private String contrasena;
 
-    @Column(name="rut", nullable = false)
+    @Column(name="rut")
     private String rut;
 
-    @Column(name="telefono", nullable = false)
+    @Column(name="telefono")
     private String telefono;
 
-    @Column(name="region", nullable = false)
+    @Column(name="region")
     private String region;
 
-    @Column(name="comuna", nullable = false)
+    @Column(name="comuna")
     private String comuna;
 
     @Column(name="rol", nullable = false)

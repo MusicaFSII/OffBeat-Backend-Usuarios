@@ -83,7 +83,6 @@ public class UsuarioController{
     @PostMapping("/login/google")
     @ApiResponse(responseCode = "200", description = "Sesion iniciada")
     @ApiResponse(responseCode = "401", description = "Token de Google invalido")
-    @ApiResponse(responseCode = "404", description = "La cuenta de Google no esta registrada")
     public ResponseEntity<LoginRespuestaDTO> loginConGoogle(@Valid @RequestBody GoogleLoginDTO dto){
         return ResponseEntity.ok(usuarioService.loginConGoogle(dto));
     }

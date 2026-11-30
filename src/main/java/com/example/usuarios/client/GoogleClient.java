@@ -18,8 +18,8 @@ public class GoogleClient {
         this.clientId = clientId;
     }
 
-    //valida el token con Google y devuelve el correo de la cuenta
-    public String obtenerCorreoVerificado(String credential){
+    //valida el token con Google y devuelve los datos de la cuenta (correo y nombre)
+    public GoogleTokenInfoDTO obtenerDatosVerificados(String credential){
         GoogleTokenInfoDTO info;
         try {
             info = restClient.get()
@@ -27,7 +27,6 @@ public class GoogleClient {
                 .retrieve()
                 .body(GoogleTokenInfoDTO.class);
         } catch (RestClientException e) {
-            //token invalido, vencido, o Google no responde
             throw new CredencialesInvalidasException("No se pudo validar la cuenta de Google");
         }
 
@@ -37,6 +36,6 @@ public class GoogleClient {
             || !"true".equals(info.getEmailVerified())){
             throw new CredencialesInvalidasException("La cuenta de Google no es valida");
         }
-        return info.getEmail();
+        return info;
     }
 }

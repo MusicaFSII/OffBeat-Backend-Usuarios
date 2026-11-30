@@ -4,7 +4,9 @@ import java.util.List;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import java.util.UUID;
 
+import com.example.usuarios.dto.GoogleTokenInfoDTO;
 import com.example.usuarios.client.GoogleClient;
 import com.example.usuarios.dto.CambiarClaveDTO;
 import com.example.usuarios.dto.GoogleLoginDTO;
@@ -73,13 +75,24 @@ public class UsuarioService {
     //login con google: valida el token con Google (401 si es invalido)
     //y deja entrar solo si el correo ya tiene cuenta (404 si no la tiene)
     public LoginRespuestaDTO loginConGoogle(GoogleLoginDTO dto){
-        String correo = googleClient.obtenerCorreoVerificado(dto.getCredential());
+        GoogleTokenInfoDTO datos = googleClient.obtenerDatosVerificados(dto.getCredential());
 
-        Usuario usuario = usuarioRepo.findByCorreo(correo)
-            .orElseThrow(() -> new UsuarioNoEncontradoException(
-                "Esta cuenta de Google no esta registrada. Registrate primero con el mismo correo"));
+        Usuario usuario = usuarioRepo.findByCorreo(datos.getEmail())
+            .orElseGet(() -> crearUsuarioDeGoogle(datos));
 
         return crearRespuestaLogin(usuario);
+    }
+
+    //crea una cuenta "cliente" con los datos que entrega Google
+    private Usuario crearUsuarioDeGoogle(GoogleTokenInfoDTO datos){
+        Usuario nuevo = new Usuario();
+        nuevo.setCorreo(datos.getEmail());
+        nuevo.setNombre(datos.getNombre() != null ? datos.getNombre() : datos.getEmail());
+        nuevo.setApellido(datos.getApellido() != null ? datos.getApellido() : "");
+        // contraseña aleatoria: nadie puede entrar con ella por el login normal
+        nuevo.setContrasena(passwordEncoder.encode(UUID.randomUUID().toString()));
+        nuevo.setRol("cliente");
+        return usuarioRepo.save(nuevo);
     }
 
     //genera el token y arma la respuesta de login (la usan el login normal y el de google)
